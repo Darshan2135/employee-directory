@@ -35,6 +35,7 @@ const EmployeeList = ({ employees, filteredEmployees }:EmployeeListProps) => {
               <td>{e.role}</td>
             </tr>
           ))}
+          //table body is populated with employee data, and clicking on a row shows an alert with the employee's details.
         </tbody>
       </table>
     </div>
