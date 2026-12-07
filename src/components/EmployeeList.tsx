@@ -3,8 +3,9 @@ import type { Employee } from "../Models/Employee";
 interface EmployeeListProps {
     employees:Employee[];
     filteredEmployees:boolean;
+    onSelect: (employee: Employee) => void;
 }
-const EmployeeList = ({ employees, filteredEmployees }:EmployeeListProps) => {
+const EmployeeList = ({ employees, filteredEmployees,onSelect }:EmployeeListProps) => {
     if(employees.length===0){
         return (
             <p>No Employee Found</p>
@@ -26,16 +27,14 @@ const EmployeeList = ({ employees, filteredEmployees }:EmployeeListProps) => {
           {employees.map((e) => (
             <tr
               key={e.id}
-              onClick={() =>
-                window.alert(`Name: ${e.name}\nID: ${e.id}\nRole: ${e.role}`)
-              }
+              onClick={() => onSelect(e)}
             >
               <td>{e.id}</td>
               <td>{e.name}</td>
               <td>{e.role}</td>
             </tr>
           ))}
-          //table body is populated with employee data, and clicking on a row shows an alert with the employee's details.
+          {/* table body is populated with employee data, and clicking on a row shows an alert with the employee's details. */}
         </tbody>
       </table>
     </div>

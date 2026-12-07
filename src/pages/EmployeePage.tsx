@@ -1,15 +1,26 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import EmployeeList from "../components/EmployeeList";
 import Filter from "../components/Filter";
 import Header from "../components/Header";
 import Dash from "../components/Dash";
 import type { Employee } from "../Models/Employee";
+import EmployeeProfile from "../components/EmployeeProfile";
+import { ThemeProvider } from "../Context/ThemeContext";
+import Feedback from "../components/Feedback";
+import useDisclosure from "../hooks/useDisclosure";
 
 const EmployeePage = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const {
+    isOpen: isProfileOpen,
+    open: openProfile,
+    close: closeProfile
+  } = useDisclosure();
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -35,50 +46,50 @@ const EmployeePage = () => {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const filteredEmployees: Employee[] = employees.filter((employee) =>
-    employee.name
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+    setDebouncedSearch(search);
+    }, 800);
+
+   return () => {
+    window.clearTimeout(timer);
+    };
+  }, [search]);
+
+  const filteredEmployees = useMemo(() => {
+     return employees.filter((employee) =>
+         employee.name
+         .toLowerCase()
+         .includes(debouncedSearch.toLowerCase())
+  );
+}, [employees, debouncedSearch]);
+
+
+  const handleSave = useCallback((updatedEmployee: Employee) => {
+  setEmployees((prevEmployees) =>
+    prevEmployees.map((emp) =>
+      emp.id === updatedEmployee.id ? updatedEmployee : emp
+    )
   );
 
+  setSelectedEmployee(updatedEmployee);
+}, []);
+
+  const handleSelectEmployee = useCallback((employee: Employee) => {
+    setSelectedEmployee(employee);
+    openProfile();
+  }, [openProfile]);
+
   return (
+  <ThemeProvider>
     <div>
       <Header />
+
       <Dash />
 
       <Filter search={search} setSearch={setSearch} />
 
       <Dash />
-
-      {/* {loading && <p>Loading employees...</p>}
-
-      {!loading && error && (
-        <p role="alert">Error: {error}</p>
-      )}
-
-      {!loading && !error && employees.length === 0 && (
-        <p>No employees available.</p>
-      )}
-
-      {!loading && !error && employees.length > 0 && (
-        <>
-          <EmployeeList
-            employees={employees}
-            filteredEmployees={false}
-          />
-
-          <Dash />
-
-          {filteredEmployees.length === 0 ? (
-            <p>No matching employees found.</p>
-          ) : (
-            <EmployeeList
-              employees={filteredEmployees}
-              filteredEmployees={true}
-            />
-          )}
-        </>
-      )} */}
 
       {loading ? (
         <p>Loading employees...</p>
@@ -91,9 +102,10 @@ const EmployeePage = () => {
           <EmployeeList
             employees={employees}
             filteredEmployees={false}
+            onSelect={handleSelectEmployee}
           />
 
-          {search.length > 0 && (
+          {debouncedSearch.length > 0 && (
             <>
               <Dash />
 
@@ -103,6 +115,7 @@ const EmployeePage = () => {
                 <EmployeeList
                   employees={filteredEmployees}
                   filteredEmployees={true}
+                  onSelect={handleSelectEmployee}
                 />
               )}
             </>
@@ -111,8 +124,18 @@ const EmployeePage = () => {
       )}
 
       <Dash />
+
+      {selectedEmployee && isProfileOpen && (
+        <EmployeeProfile
+          employee={selectedEmployee}
+          onSave={handleSave}
+          onClose={closeProfile}
+        />
+      )}
+      <Feedback></Feedback>
     </div>
-  );
+  </ThemeProvider>
+);
 };
 
 export default EmployeePage;
