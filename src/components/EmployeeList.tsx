@@ -1,19 +1,27 @@
 import type { Employee } from "../Models/Employee";
 
 interface EmployeeListProps {
-    employees:Employee[];
-    filteredEmployees:boolean;
-    onSelect: (employee: Employee) => void;
+  employees: Employee[];
+  filteredEmployees: boolean;
+  onSelect: (employee: Employee) => void;
 }
-const EmployeeList = ({ employees, filteredEmployees,onSelect }:EmployeeListProps) => {
-    if(employees.length===0){
-        return (
-            <p>No Employee Found</p>
-        );
-    }
+
+const EmployeeList = ({
+  employees,
+  filteredEmployees,
+  onSelect
+}: EmployeeListProps) => {
+  if (employees.length === 0) {
+    return <p>No Employee Found</p>;
+  }
+
+  const heading = filteredEmployees
+    ? "Filtered Employee List"
+    : "All Employee List";
+
   return (
-    <div>
-        <h3>{filteredEmployees ? "Filtered Employee List" : "All Employee List"}</h3>
+    <section className="employee-list">
+      <h3>{heading}</h3>
       <table>
         <thead>
           <tr>
@@ -24,21 +32,17 @@ const EmployeeList = ({ employees, filteredEmployees,onSelect }:EmployeeListProp
         </thead>
 
         <tbody>
-          {employees.map((e) => (
-            <tr
-              key={e.id}
-              onClick={() => onSelect(e)}
-            >
-              <td>{e.id}</td>
-              <td>{e.name}</td>
-              <td>{e.role}</td>
+          {employees.map((employee) => (
+            <tr key={employee.id} onClick={() => onSelect(employee)}>
+              <td>{employee.id}</td>
+              <td>{employee.name}</td>
+              <td>{employee.role}</td>
             </tr>
           ))}
-          {/* table body is populated with employee data, and clicking on a row shows an alert with the employee's details. */}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 };
 
-export default EmployeeList
+export default EmployeeList;

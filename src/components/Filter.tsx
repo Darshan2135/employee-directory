@@ -11,7 +11,7 @@ const Filter = ({ search, setSearch }: FilterProps) => {
   };
 
   return (
-    <div>
+    <section className="employee-filter">
       <h2>Filter</h2>
 
       <input
@@ -21,12 +21,8 @@ const Filter = ({ search, setSearch }: FilterProps) => {
         onChange={handleSearch}
       />
 
-      <input
-        type="button"
-        value="RESET"
-        onClick={() => setSearch("")}
-      />
-    </div>
+      <input type="button" value="RESET" onClick={() => setSearch("")} />
+    </section>
   );
 };
 

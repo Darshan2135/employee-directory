@@ -1,8 +1,6 @@
 
 const Dash = () => {
-  return (
-    <hr />
-  )
-}
+  return <hr />;
+};
 
-export default Dash
+export default Dash;

@@ -1,5 +1,12 @@
 
-import { useRef, useState, useEffect, useContext, useReducer } from "react";
+import {
+  useContext,
+  useEffect,
+  useReducer,
+  useRef,
+  useState
+} from "react";
+import type { FormEvent } from "react";
 import type { Employee } from "../Models/Employee";
 import { ThemeContext } from "../Context/ThemeContext";
 
@@ -21,7 +28,10 @@ type SaveAction =
   | { type: "error"; message: string }
   | { type: "reset" };
 
-const saveStatusReducer = (_state: SaveStatus, action: SaveAction): SaveStatus => {
+const saveStatusReducer = (
+  _state: SaveStatus,
+  action: SaveAction
+): SaveStatus => {
   switch (action.type) {
     case "saving":
       return { status: "saving" };
@@ -34,12 +44,7 @@ const saveStatusReducer = (_state: SaveStatus, action: SaveAction): SaveStatus =
   }
 };
 
-const EmployeeProfile = ({
-  employee,
-  onSave,
-  onClose
-}: EmployeeProfileProps) => {
-
+const EmployeeProfile = ({ employee, onSave, onClose }: EmployeeProfileProps) => {
   const context = useContext(ThemeContext);
 
   if (!context) {
@@ -62,8 +67,8 @@ const EmployeeProfile = ({
     nameInputRef.current?.focus();
   }, [employee.id]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     if (!name.trim() || !role.trim()) {
       dispatchSaveStatus({
@@ -93,16 +98,11 @@ const EmployeeProfile = ({
   };
 
   return (
-    <div
-      style={{
-        backgroundColor: theme === "light" ? "#f5f5f5" : "#333",
-        color: theme === "light" ? "black" : "white",
-        padding: "20px",
-        marginTop: "20px"
-      }}
-    >
+    <section className="employee-profile" data-theme={theme}>
       <h2>Employee Profile Editor</h2>
-      <button type="button" onClick={onClose}>Close editor</button>
+      <button type="button" onClick={onClose}>
+        Close editor
+      </button>
 
       <p>ID: {employee.id}</p>
 
@@ -113,22 +113,21 @@ const EmployeeProfile = ({
             type="text"
             value={name}
             ref={nameInputRef}
-            onChange={(e) => {
-              setName(e.target.value);
+            onChange={(event) => {
+              setName(event.target.value);
               dispatchSaveStatus({ type: "reset" });
             }}
           />
         </div>
 
         <br />
-
         <div>
           <label>Employee Role:</label>
           <input
             type="text"
             value={role}
-            onChange={(e) => {
-              setRole(e.target.value);
+            onChange={(event) => {
+              setRole(event.target.value);
               dispatchSaveStatus({ type: "reset" });
             }}
           />
@@ -141,11 +140,13 @@ const EmployeeProfile = ({
         </button>
       </form>
 
-      {saveStatus.status === "saved" && <p role="status">Employee saved.</p>}
+      {saveStatus.status === "saved" && (
+        <p role="status">Employee saved.</p>
+      )}
       {saveStatus.status === "error" && (
         <p role="alert">{saveStatus.message}</p>
       )}
-    </div>
+    </section>
   );
 };
 

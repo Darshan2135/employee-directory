@@ -1,5 +1,6 @@
 
 import { createContext, useState } from "react";
+import type { ReactNode } from "react";
 
 type Theme = "light" | "dark";
 
@@ -8,26 +9,26 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-export const ThemeContext =
-  createContext<ThemeContextType | null>(null);
+export const ThemeContext = createContext<ThemeContextType | null>(null);
 
-export const ThemeProvider = ({
-  children
-}: {
-  children: React.ReactNode;
-}) => {
+interface ThemeProviderProps {
+  children: ReactNode;
+}
 
+export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const [theme, setTheme] = useState<Theme>("light");
 
   const toggleTheme = () => {
-    setTheme((prev) =>
-      prev === "light" ? "dark" : "light"
+    setTheme((previousTheme) =>
+      previousTheme === "light" ? "dark" : "light"
     );
   };
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
+      <div className="theme-root" data-theme={theme}>
+        {children}
+      </div>
     </ThemeContext.Provider>
   );
 };

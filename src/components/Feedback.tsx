@@ -1,14 +1,11 @@
 
+import type { FormEvent } from "react";
+
 const Feedback = () => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-  const handleSubmit = (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-
-    e.preventDefault();
-
-    // Read values only when submitted
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData(event.currentTarget);
 
     const name = formData.get("name");
     const message = formData.get("message");
@@ -18,7 +15,7 @@ const Feedback = () => {
 
     alert("Feedback submitted successfully!");
 
-    e.currentTarget.reset();
+    event.currentTarget.reset();
   };
 
   return (
@@ -26,7 +23,6 @@ const Feedback = () => {
       <h2>Employee Feedback</h2>
 
       <form onSubmit={handleSubmit}>
-
         <input
           type="text"
           name="name"
@@ -34,7 +30,8 @@ const Feedback = () => {
           required
         />
 
-        <br /><br />
+        <br />
+        <br />
 
         <textarea
           name="message"
@@ -42,12 +39,10 @@ const Feedback = () => {
           required
         />
 
-        <br /><br />
+        <br />
+        <br />
 
-        <button type="submit">
-          Submit Feedback
-        </button>
-
+        <button type="submit">Submit Feedback</button>
       </form>
     </div>
   );
