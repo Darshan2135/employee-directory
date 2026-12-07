@@ -1,6 +1,5 @@
 
 import {
-  useContext,
   useEffect,
   useReducer,
   useRef,
@@ -8,12 +7,11 @@ import {
 } from "react";
 import type { FormEvent } from "react";
 import type { Employee } from "../Models/Employee";
-import { ThemeContext } from "../Context/ThemeContext";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { closeProfile, updateEmployee } from "../store/store";
 
 interface EmployeeProfileProps {
   employee: Employee;
-  onSave: (updatedEmployee: Employee) => void;
-  onClose: () => void;
 }
 
 type SaveStatus =
@@ -44,14 +42,9 @@ const saveStatusReducer = (
   }
 };
 
-const EmployeeProfile = ({ employee, onSave, onClose }: EmployeeProfileProps) => {
-  const context = useContext(ThemeContext);
-
-  if (!context) {
-    throw new Error("EmployeeProfile must be inside ThemeProvider");
-  }
-
-  const { theme } = context;
+const EmployeeProfile = ({ employee }: EmployeeProfileProps) => {
+  const theme = useAppSelector((state) => state.theme.theme);
+  const dispatch = useAppDispatch();
 
   const [name, setName] = useState(employee.name);
   const [role, setRole] = useState(employee.role);
@@ -82,11 +75,11 @@ const EmployeeProfile = ({ employee, onSave, onClose }: EmployeeProfileProps) =>
 
     window.setTimeout(() => {
       try {
-        onSave({
+        dispatch(updateEmployee({
           ...employee,
           name: name.trim(),
           role: role.trim()
-        });
+        }));
         dispatchSaveStatus({ type: "saved" });
       } catch {
         dispatchSaveStatus({
@@ -100,7 +93,7 @@ const EmployeeProfile = ({ employee, onSave, onClose }: EmployeeProfileProps) =>
   return (
     <section className="employee-profile" data-theme={theme}>
       <h2>Employee Profile Editor</h2>
-      <button type="button" onClick={onClose}>
+      <button type="button" onClick={() => dispatch(closeProfile())}>
         Close editor
       </button>
 

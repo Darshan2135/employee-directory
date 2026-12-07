@@ -1,13 +1,13 @@
-import type { ChangeEvent, Dispatch, SetStateAction } from "react";
+import type { ChangeEvent } from "react";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { setSearch } from "../store/store";
 
-interface FilterProps {
-  search: string;
-  setSearch: Dispatch<SetStateAction<string>>;
-}
+const Filter = () => {
+  const search = useAppSelector((state) => state.employees.search);
+  const dispatch = useAppDispatch();
 
-const Filter = ({ search, setSearch }: FilterProps) => {
   const handleSearch = (event: ChangeEvent<HTMLInputElement>) => {
-    setSearch(event.target.value);
+    dispatch(setSearch(event.target.value));
   };
 
   return (
@@ -21,7 +21,7 @@ const Filter = ({ search, setSearch }: FilterProps) => {
         onChange={handleSearch}
       />
 
-      <input type="button" value="RESET" onClick={() => setSearch("")} />
+      <input type="button" value="RESET" onClick={() => dispatch(setSearch(""))} />
     </section>
   );
 };

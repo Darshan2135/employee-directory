@@ -1,21 +1,24 @@
 
 import type { FormEvent } from "react";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  clearFeedback,
+  setFeedbackMessage,
+  setFeedbackName
+} from "../store/store";
 
 const Feedback = () => {
+  const { name, message } = useAppSelector((state) => state.feedback);
+  const dispatch = useAppDispatch();
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-
-    const name = formData.get("name");
-    const message = formData.get("message");
 
     console.log("Name:", name);
     console.log("Feedback:", message);
 
     alert("Feedback submitted successfully!");
 
-    event.currentTarget.reset();
+    dispatch(clearFeedback());
   };
 
   return (
@@ -27,6 +30,8 @@ const Feedback = () => {
           type="text"
           name="name"
           placeholder="Enter your name"
+          value={name}
+          onChange={(event) => dispatch(setFeedbackName(event.target.value))}
           required
         />
 
@@ -36,6 +41,8 @@ const Feedback = () => {
         <textarea
           name="message"
           placeholder="Enter your feedback"
+          value={message}
+          onChange={(event) => dispatch(setFeedbackMessage(event.target.value))}
           required
         />
 

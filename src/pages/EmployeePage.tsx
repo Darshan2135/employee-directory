@@ -1,87 +1,46 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Employee } from "../Models/Employee";
+import { useEffect, useMemo } from "react";
 import EmployeeList from "../components/EmployeeList";
 import Dash from "../components/Dash";
 import EmployeeProfile from "../components/EmployeeProfile";
 import Feedback from "../components/Feedback";
 import Filter from "../components/Filter";
-import Header from "../components/Header";
-import useDisclosure from "../hooks/useDisclosure";
-import { ThemeProvider } from "../Context/ThemeContext";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  loadEmployees,
+  setDebouncedSearch
+} from "../store/store";
 import "./EmployeePage.css";
 
 const EmployeePage = () => {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState<string>("");
-  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
-  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(
-    null
-  );
+  const dispatch = useAppDispatch();
+  const theme = useAppSelector((state) => state.theme.theme);
   const {
-    isOpen: isProfileOpen,
-    open: openProfile,
-    close: closeProfile
-  } = useDisclosure();
+    employees,
+    loading,
+    error,
+    search,
+    debouncedSearch,
+    selectedEmployee,
+    isProfileOpen
+  } = useAppSelector((state) => state.employees);
+
+  useEffect(() => {
+    dispatch(loadEmployees());
+  }, [dispatch]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      try {
-        const employeeData: Employee[] = [
-          { id: 1, name: "Darshan", role: "developer" },
-          { id: 2, name: "spandhan", role: "developer" },
-          { id: 3, name: "harsh", role: "cloud" },
-          { id: 4, name: "sujith", role: "test" }
-        ];
-
-        //throw new Error("Failed to load employees");
-
-        setEmployees(employeeData);
-        setError(null);
-      } catch {
-        setError("Failed to load employees");
-      } finally {
-        setLoading(false);
-      }
-    }, 2000);
-
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(search);
+      dispatch(setDebouncedSearch(search));
     }, 800);
 
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [search]);
+    return () => window.clearTimeout(timer);
+  }, [dispatch, search]);
 
   const filteredEmployees = useMemo(() => {
     return employees.filter((employee) =>
       employee.name.toLowerCase().includes(debouncedSearch.toLowerCase())
     );
   }, [employees, debouncedSearch]);
-
-  const handleSave = useCallback((updatedEmployee: Employee) => {
-    setEmployees((previousEmployees) =>
-      previousEmployees.map((employee) =>
-        employee.id === updatedEmployee.id ? updatedEmployee : employee
-      )
-    );
-
-    setSelectedEmployee(updatedEmployee);
-  }, []);
-
-  const handleSelectEmployee = useCallback(
-    (employee: Employee) => {
-      setSelectedEmployee(employee);
-      openProfile();
-    },
-    [openProfile]
-  );
 
   const renderEmployeeContent = () => {
     if (loading) {
@@ -101,7 +60,6 @@ const EmployeePage = () => {
         <EmployeeList
           employees={employees}
           filteredEmployees={false}
-          onSelect={handleSelectEmployee}
         />
 
         {debouncedSearch.length > 0 && (
@@ -114,7 +72,6 @@ const EmployeePage = () => {
               <EmployeeList
                 employees={filteredEmployees}
                 filteredEmployees={true}
-                onSelect={handleSelectEmployee}
               />
             )}
           </>
@@ -124,31 +81,22 @@ const EmployeePage = () => {
   };
 
   return (
-    <ThemeProvider>
-      <div className="employee-page">
-        <div className="employee-shell">
-          <Header />
-          <Dash />
+    <div data-theme={theme}>
+      <Dash />
 
-          <Filter search={search} setSearch={setSearch} />
-          <Dash />
+      <Filter />
+      <Dash />
 
-          <main className="employee-results">{renderEmployeeContent()}</main>
+      <main className="employee-results">{renderEmployeeContent()}</main>
 
-          <Dash />
+      <Dash />
 
-          {selectedEmployee && isProfileOpen && (
-            <EmployeeProfile
-              employee={selectedEmployee}
-              onSave={handleSave}
-              onClose={closeProfile}
-            />
-          )}
+      {selectedEmployee && isProfileOpen && (
+        <EmployeeProfile employee={selectedEmployee} />
+      )}
 
-          <Feedback />
-        </div>
-      </div>
-    </ThemeProvider>
+      <Feedback />
+    </div>
   );
 };
 

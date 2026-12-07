@@ -17,6 +17,120 @@ body {
   margin: 0;
 }
 
+.employee-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.employee-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.header-auth-status {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.employee-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.employee-section-nav a {
+  padding: 8px 12px;
+  color: #183c39;
+  font-weight: 700;
+  text-decoration: none;
+  background: #d7eee4;
+  border-radius: 5px;
+}
+
+.employee-section-nav a.active {
+  background: #bce2d2;
+}
+
+.employee-nav a.active {
+  text-decoration: underline;
+}
+
+.home-intro,
+.sign-in-page,
+.employee-detail {
+  margin: 24px 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dce6e1;
+  border-radius: 6px;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.employee-id-picker {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(120px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin: 18px 0;
+}
+
+.employee-id-picker label {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.employee-id-picker input {
+  min-height: 42px;
+  padding: 8px 10px;
+}
+
+.employee-id-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.employee-id-options span {
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .employee-id-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-page {
+    padding: 20px 12px 40px;
+  }
+
+  .employee-header {
+    padding: 22px 18px 18px;
+  }
+}
+
+.route-button {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 10px 14px;
+  color: #183c39;
+  font-weight: 700;
+  text-decoration: none;
+  background: #d7eee4;
+  border-radius: 5px;
+}
+
 button,
 input,
 textarea {
